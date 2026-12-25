@@ -2,6 +2,8 @@
 
 Creative Coding & Knowledge Visualization Studio
 
+**[《尚未抵达》V6 最新版](film/v6/README.md)** · 180 秒 · 8 个章节 · 从提前庆祝到平静行动。
+
 **[《尚未抵达》V5 全片源码与渲染说明](film/README.md)** · 180 秒 · 6 个章节 · 含配乐与参考文献。
 
 ## V4.2 · 开场预览

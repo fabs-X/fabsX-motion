@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import {instrument} from './instrument.ts'
+const draw = instrument()
+window.plate = t => draw(t).toDataURL('image/png').split(',')[1]
+</script>

@@ -1,7 +1,7 @@
 import {W,H,c,pi,tau,cos,sin,pow,abs,sqrt,min,max,floor,exp,gold,white,grey,black,serif,sans,roman,mono,mix,sat,r,ease,e,on,rand,cache,group,fade,rect,arc,line,poly,grad,brass,light,txt,hair,ticks,bg,head,sub,glowDot,exposure,render} from './studio.mjs'
 
 // Perspective projection of a moving strip with a half twist. One cut opens it into a leader.
-function ribbon(t){
+export function ribbon(t){
  const enter=e(t,75,78.4),cut=e(t,96,100.2)
  const spin=.29*(t-75)+.39*sin(.4*t)
  const pitch=.58+.28*sin(.4*t+.2)

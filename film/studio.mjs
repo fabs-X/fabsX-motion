@@ -66,13 +66,13 @@ export function persist(path){writeFileSync(path,canvas.toBuffer('image/jpeg',95
 export async function render(scene){
  const [a,b,path]=process.argv.slice(2)
  if(a==='preview'){
-  for(const point of process.argv.slice(3)){scene(+point);persist('out/'+point+'.jpg')}
+  for(const point of process.argv.slice(3)){await scene(+point);persist('out/'+point+'.jpg')}
   return
  }
  const ff=spawn('ffmpeg',['-loglevel','error','-y','-f','rawvideo','-s','1920x1080','-pix_fmt','rgba','-r','60','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-color_primaries','bt709','-colorspace','bt709','-color_trc','bt709','-threads','3','-c:v','libx264','-preset','veryfast','-crf','15','-g','120',path],{stdio:['pipe','ignore','inherit']})
  const done=once(ff,'close')
  for(let i=Math.round(+a*60);i<Math.round(+b*60);i++){
-  scene(i/60)
+  await scene(i/60)
   if(i%300===0)console.error('frame',i,'at',new Date().toISOString())
   if(!ff.stdin.write(canvas.data()))await once(ff.stdin,'drain')
  }

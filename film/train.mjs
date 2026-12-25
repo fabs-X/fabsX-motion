@@ -115,7 +115,7 @@ function bird(t,x,y,s){
   c.fillStyle='#181928';c.fill()
  },.08*sin(t*3))
 }
-function landscape(t){
+export function landscape(t){
  const u=t-144
  const a=r(t,144,154)
  const tremor=on(t,146.8,147.34,.21)*sin(42*u)
