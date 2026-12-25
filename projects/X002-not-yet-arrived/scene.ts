@@ -19,8 +19,10 @@ export function scene(c:CanvasRenderingContext2D){
     label(Math.floor(p*100)+'%',960,317,100,'#edbf74')
     c.globalAlpha=ramp(t,11.5,11.83)
     label('行 动     0%',960,830,60)
-    c.globalAlpha=1
-    c.globalAlpha=1-4*wide*(1-wide)
+    // Fade before the second rail crosses the subtitle baseline (V4.2).
+    c.globalAlpha=frame>=540 && frame<=670
+      ? 1-ramp(frame,540,573)+ramp(frame,630,670)*(1-4*wide*(1-wide))
+      : 1-4*wide*(1-wide)
     const line=t<4.3?'有多少次，你还没开始，':t<8.64?'就已经想象过成功的样子？':t<11.83?'可此刻，':t<13.4?'你走了多远？':'我们在想象里走了很远，却在现实里，尚未抵达。'
     label(line,960,963,48)
     c.globalAlpha=1
