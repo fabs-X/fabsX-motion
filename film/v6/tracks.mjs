@@ -1,3 +1,4 @@
+import {orbit} from '../../components/orbit.mjs'
 import {W,H,c,pi,tau,cos,sin,pow,abs,sqrt,min,max,floor,exp,gold,white,grey,black,serif,sans,roman,mono,mix,sat,r,ease,e,on,rand,cache,group,fade,rect,arc,line,poly,grad,brass,light,txt,hair,ticks,bg,head,sub,glowDot,exposure,render} from '../studio.mjs'
 import {finish,message} from './shared.mjs'
 import {loadImage} from '@napi-rs/canvas'
@@ -52,7 +53,8 @@ export async function tracks(t){
     glowDot(960,566,5)
     fade(e(t,175.6,176.7),()=>{
      txt('内心安静，行动坚定。',960,683,55,gold)
-     txt('x 的 绝 对 值    /    X.002',960,944,25,grey)
+     orbit(c,t-175.6,960,859,108)
+     txt('x 的 绝 对 值',960,954,30,white)
     })
    })
  }

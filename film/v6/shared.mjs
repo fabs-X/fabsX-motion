@@ -1,9 +1,10 @@
+import {orbit} from '../../components/orbit.mjs'
 import {W,H,c,pi,tau,cos,sin,pow,abs,sqrt,min,max,floor,exp,gold,white,grey,black,serif,sans,roman,mono,mix,sat,r,ease,e,on,rand,cache,group,fade,rect,arc,line,poly,grad,brass,light,txt,hair,ticks,bg,head,sub,glowDot,exposure,render} from '../studio.mjs'
 import {captions,chapters} from './words.mjs'
 export function finish(t){
  const label=chapters.filter(([at])=>t>=at).at(-1)
  fade(on(t,0,174,.6),()=>{
-  txt('X.002',105,74,24,gold,mono,'left')
+  orbit(c,t,140,74,80)
   line(207,74,259,74,'#87633c')
   txt(label[1],281,74,26,grey,serif,'left')
   txt('尚 未 抵 达',1815,74,25,grey,serif,'right')
