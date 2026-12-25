@@ -1,0 +1,212 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>窗外的列车 · x 的绝对值</title>
+<style>body{margin:0;background:#100d0b;color:#ecd6b4;display:grid;place-content:center;min-height:100vh}main{width:min(96vw,145vh,1440px)}canvas{width:100%;display:block}footer{display:flex;align-items:center;gap:8px;padding:12px 0}input{min-width:0;flex:1;accent-color:#d8ad73}button,select{color:inherit;background:#251e17;border:1px solid #695038;padding:6px;border-radius:5px}</style>
+<main><div id="view"></div><footer><button id="play">暂停</button><button id="reset">重播</button><input type="range" min="0" max="10" value="0" step=".01" aria-label="进度"><select aria-label="速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></footer></main>
+<script>
+(()=>{
+function createCanvas(w,h){let el=document.createElement('canvas');el.width=w;el.height=h;return el}
+const W=1920,H=1080,pi=Math.PI,tau=2*pi,{cos,sin,pow,abs,sqrt,min,max,floor,exp}=Math
+const canvas=createCanvas(W,H)
+let c=canvas.getContext('2d')
+const gold='#ecc182',white='#fff0d7',grey='#b9a688',black='#100d0b'
+const serif='"Noto Serif CJK SC",SimSun,serif',sans='"Noto Sans CJK SC",SimSun,serif',roman='"Bodoni Moda"',mono='"DM Mono"'
+const mix=(a,b,f)=>a+f*(b-a),sat=x=>max(0,min(1,x)),r=(v,a,b)=>sat((v-a)/(b-a)),ease=t=>t*t*(3-2*t),e=(v,a,b)=>ease(r(v,a,b)),on=(t,a,b,fade=.38)=>e(t,a,a+fade)*e(t,b,b-fade)
+function rand(i){let a=sin(i*127.1+74.72)*43859.12;return a-floor(a)}
+function cache(w,h,draw){let old=c,img=createCanvas(w,h);c=img.getContext('2d');draw();c=old;return img}
+function group(x,y,k,a,fn,rot=0){if(a<=0||!k)return;c.save();c.globalAlpha*=sat(a);c.translate(x,y);if(rot)c.rotate(rot);if(k!==1)c.scale(k,k);fn();c.restore()}
+const fade=(a,fn)=>group(0,0,1,a,fn)
+function rect(x,y,w,h,col,radius=0){c.fillStyle=col;if(!radius)c.fillRect(x,y,w,h);else{c.beginPath();c.roundRect(x,y,w,h,radius);c.fill()}}
+function arc(x,y,rad,col,l=0,s=0,d=tau){if(rad<=0||d===s)return;c.beginPath();c.arc(x,y,rad,s,d);if(!l){c.fillStyle=col;c.fill()}else{c.lineWidth=l;c.strokeStyle=col;c.stroke()}}
+function line(x,y,X,Y,col,l=1){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.lineWidth=l;c.strokeStyle=col;c.stroke()}
+function poly(points,col,l=0){c.beginPath();for(let i=0;i<points.length;i+=2)i?c.lineTo(points[i],points[i+1]):c.moveTo(...points.slice(0,2));if(l){c.strokeStyle=col;c.lineWidth=l;c.stroke()}else{c.fillStyle=col;c.fill()}}
+function grad(x,y,X,Y,colors){const g=c.createLinearGradient(x,y,X,Y);colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));return g}
+const brass=(x,y,X,Y)=>grad(x,y,X,Y,['#543519','#ce984c','#fff4c8','#b47b42','#533219','#f0c780','#9a6a39'])
+function light(x,y,rad,col,opacity=1){
+ if(opacity<=0)return
+ const g=c.createRadialGradient(x,y,0,x,y,rad)
+ g.addColorStop(0,col);g.addColorStop(.25,col+'80');g.addColorStop(1,col+'00')
+ fade(opacity,()=>rect(x-rad,y-rad,2*rad,2*rad,g))
+}
+function txt(str,x,y,size,col=white,font=serif,align='center'){
+ c.font=size+'px '+font;c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.fillText(str,x,y)
+}
+function hair(x,y,size=1,color=gold){line(x-size*8,y,x+size*8,y,color,1);line(x,y-size*8,x,y+size*8,color,1)}
+function ticks(x,y,rad,n,spin=0,m=5,col=gold){
+ for(let i=0;i<n;i++){let a=i*tau/n+spin,rr=rad-(i%m?7:18);line(x+rad*cos(a),y+rad*sin(a),x+rr*cos(a),y+rr*sin(a),col,i%m?1:2.6)}
+}
+const field=cache(W,H,()=>{
+ const g=c.createRadialGradient(896,439,40,941,481,1110)
+ g.addColorStop(0,'#382618');g.addColorStop(.68,'#181311');g.addColorStop(1,'#09090a')
+ rect(0,0,W,H,g)
+ let px=c.getImageData(0,0,W,H)
+ for(let i=0;i<px.data.length;i+=4){const n=rand(i)*4-2;for(let j=0;j<3;j++)px.data[i+j]+=n}
+ c.putImageData(px,0,0)
+})
+function bg(t,stars=1){
+ c.drawImage(field,0,0)
+ fade(stars,()=>{for(let j=0;j<120;j++){
+   const x=((rand(300+j)*W+7*t*rand(210+j))%W),y=(rand(j)*1080+1080-(3+rand(101+j)*8)*t%1080)%1080
+   arc(x,y,.5+rand(j+41)*1.15,j%3?'#f6d39645':'#fff6c87d')
+ }})
+}
+function glowDot(x,y,d=6,clr=gold){light(x,y,d*6,clr,.35);arc(x,y,d,clr);arc(x,y,d*.58,'#fff7de')}
+function exposure(t,times){for(const a of times)if(t>=a&&t<a+.28)fade(.21*exp(-(t-a)*17),()=>rect(0,0,W,H,'#ffce83'))}
+
+const moonX=1382
+const sky=cache(2240,1260,()=>{
+ rect(0,0,2240,1260,grad(0,0,0,820,['#050b19','#121f37','#38455d','#896277','#e38b61','#ffcc8e','#e8ac7e']))
+ for(let i=0;i<480;i++){
+  let x=rand(i*3)*2240,y=rand(2*i)*525
+  arc(x,y,.35+rand(i+77)*1.3,y<290?'#ffecca89':'#ffcfa949')
+ }
+ light(moonX,351,392,'#ffb25f',.23);light(moonX,351,170,'#ffd885',.48)
+ arc(moonX,351,87,grad(0,264,0,438,['#fffde4','#ffdfa3']))
+ for(let j=0;j<57;j++){
+  const x=rand(79+j)*2600-200,y=rand(27+j)*480+80
+  const w=90+rand(j+12)*510
+  const col=grad(x,y,x+w,y,['#fdbc8e00',j%3?'#ffc38324':'#f7947240','#ffc38300'])
+  const top=[],base=[]
+  for(let i=0;i<=60;i++){
+   const dx=x+w*i/60,sig=sin(pi*i/60)
+   const h=(6+sin(.19*i+j*7)*5+sin(.63*i+j)+rand(2*i+j)*2)*(.3+sig)
+   top.push(dx,y+9*i/60-h);base.unshift(dx,y+9*i/60)
+  }
+  poly([...top,...base],col)
+ }
+ for(let i=0;i<5;i++){
+   const pts=[0,830]
+   for(let x=0;x<2250;x+=3){
+    const y=620+i*45-(78-i*7)*sin(.0064*x+i*7.5)-46*cos(.012*x+i*5.8)-12*sin(.026*x+i*3)-7*sin(.073*x+i)+5*rand(x+i)
+    pts.push(x,y-54)
+   }
+   poly([...pts,2250,840],grad(0,465,0,815,[['#976075','#965768','#664860','#302b45','#181a29'][i],['#ffb584','#e49770','#a26263','#835164','#353047'][i]]))
+ }
+ for(let i=0;i<295;i++){
+   const x=rand(31*i)*2240,y=781-22*sin(.011*x)-rand(i+115)*62
+   const w=rand(i+400)*27+9
+   rect(x,y,w,833-y,'#242134');rect(x-1,y-2,w+2,4,'#1c1e2e')
+   for(let f=0;f<4;f++)if(rand(100*i+f)>.36)rect(x+rand(f+37)*w,y+5+rand(67*i+f)*21,2+rand(i)*3,3,'#ffd38a')
+   if(i%10===0)light(x,y+7,14,'#ffa449',.39)
+ }
+ rect(0,802,2240,458,grad(0,802,0,1190,['#625066','#38344b','#1c2338','#080f1e']))
+ for(let i=0;i<4500;i++){
+   const x=rand(i)*2240,y=803+rand(i+18)*456
+   rect(x,y,rand(i+11)*51,.6+rand(i+77),i%2?'#ffba7d13':'#10132648')
+ }
+ for(let i=0;i<310;i++){
+   const y=810+rand(i+270)*350,x=moonX+(rand(234+i)-.5)*(.9*(y-800)+76)
+   rect(x,y,rand(i+630)*24,2,'#ffbf805c')
+ }
+})
+const track=cache(2380,1080,()=>{
+ rect(0,656,2380,45,'#121423')
+ for(let i=0;i<8;i++){
+   const x=i*325
+   c.beginPath();c.moveTo(x-3,694);c.lineTo(x+327,694);c.lineTo(x+327,1080)
+   c.lineTo(x+292,1080);c.lineTo(x+292,862);c.bezierCurveTo(x+292,663,x+33,663,x+33,862)
+   c.lineTo(x+33,1080);c.lineTo(x-3,1080);c.fillStyle='#101422';c.fill()
+   rect(x-39,801,78,14,'#121626');rect(x-42,1008,84,11,'#0b101c')
+   line(x+33,848,x+33,995,'#654751',3)
+   rect(x-29,698,4,296,'#2c2234')
+   for(let j=0;j<28;j++)rect(x+j*12,669,2,30,'#292536')
+ }
+ rect(0,669,2380,4,'#46333e')
+ rect(0,654,2380,3,'#dab37c')
+ for(let i=0;i<9;i++){
+   let x=70+i*306
+   rect(x,438,6,220,'#171622')
+   rect(x-28,460,57,4,'#151720')
+   line(x+2,503,x+26,460,'#211d2d',2)
+   for(let u of [447,476]){
+     c.beginPath();c.moveTo(x,u);c.quadraticCurveTo(x+153,u+20,x+306,u)
+     c.strokeStyle='#2a2030';c.lineWidth=1.6;c.stroke()
+   }
+ }
+})
+const train=cache(2150,171,()=>{
+ for(let i=0;i<6;i++){
+   const x=i*355
+   rect(x+19,140,318,21,'#090c11')
+   for(let y of [38,64,287,311])arc(x+y,156,13,'#070a13')
+   rect(x,53,351,96,grad(0,53,0,149,['#f0a362','#59343b','#39263b','#322436','#10101b']),9)
+   rect(x+12,47,316,8,'#613b35',4)
+   rect(x+43,40,71,9,'#332434',2)
+   rect(x+176,39,99,11,'#332434',2)
+   rect(x,119,349,5,'#d7764b')
+   rect(x,129,349,1,'#fac877')
+   if(i<5)rect(x+350,67,6,71,'#16131b')
+   for(let j=0;j<9;j++){
+     const px=x+12+37*j
+     if(j===1||j===7){rect(px-2,64,32,81,'#191624',1);line(px+13,64,px+13,145,'#6d4440')}
+     rect(px,71,28,34,'#0e1016',3)
+     rect(px+2,74,24,28,grad(0,74,0,102,['#ffeebe','#ffc264',j%3?'#fd8b36':'#a85034']),2)
+     line(px+3,78,px+23,78,'#fffae4',2)
+     line(px+14,74,px+14,102,'#d79a56',1)
+     if(rand(i*57+j)>.36){
+       arc(px+11,92,4,'#492c2c')
+       rect(px+6,96,12,7,'#442a25',4)
+     }
+     light(px+13,88,36,'#ffb04d',.21)
+   }
+ }
+})
+const plants=cache(2480,1080,()=>{
+ for(let j=0;j<700;j++){
+   const x=rand(j+555)*2480,h=rand(j+77)*(125+abs(cos(x*.004))*110)
+   const dx=(rand(j)-.5)*140
+   const clr=j%2?'#070b13':'#070b11'
+   poly([x-6,1080,x+dx,1080-h,x+6,1080],clr)
+   if(j%3===0)poly([x+dx,1080-h,x+dx+15,1080-h+16,x+dx*.77,1080-h*.82],clr)
+ }
+})
+function bird(t,x,y,s){
+ group(x,y,s,1,()=>{
+  const h=sin(t*9+s*3)*12
+  c.beginPath();c.moveTo(-21,h-6);c.quadraticCurveTo(-11,h-9,0,0);c.quadraticCurveTo(9,h-9,21,h-6)
+  c.quadraticCurveTo(9,h-6,0,5);c.quadraticCurveTo(-9,h-6,-21,h-6)
+  c.fillStyle='#181928';c.fill()
+ },.08*sin(t*3))
+}
+function landscape(t){
+ const u=t-144
+ const a=r(t,144,154)
+ const tremor=on(t,146.8,147.34,.21)*sin(42*u)
+ group(960+2*sin(t*3)+5*tremor,540+2*cos(t*4)-6*tremor,1.045,1,()=>{
+   c.translate(-960,-540)
+   c.drawImage(sky,-78-38*a,-38)
+   for(let j=0;j<152;j++){
+     const x=moonX-104-38*a+sin(571*j+t*1.2)*rand(j)*106,y=778+rand(j+676)*227
+     rect(x,y,3+rand(75+j)*29,1.8,'#ffe0a85e')
+   }
+   for(let j=0;j<8;j++)bird(t,1816-130*u+92*j,205+33*sin(j*.8+u*.56)+rand(j)*65,.54+rand(55+j)*.41)
+   c.translate(-56-165*a,0)
+   c.drawImage(track,0,0)
+   const nose=-181+462*u
+   group(nose-2126,485,1,1,()=>{c.drawImage(train,0,0)})
+   const l=nose
+   poly([l,594,l+300,563,l+300,661,l,604],grad(l,600,l+300,600,['#fff2af77','#ffdc9100']))
+   light(l,603,105,'#ff9f32',.66);glowDot(l,602,7,'#ffe196')
+   for(let i=0;i<9;i++){
+    const x=70+i*306
+    rect(x+2,479,5,180,'#101321')
+    if(x>nose-2126&&x<nose)light(x+22,793,72,'#ffa957',.18)
+   }
+   c.translate(56+165*a,0)
+   c.drawImage(plants,-110-394*a,0)
+ },.002*sin(t*2.9)+.008*tremor)
+}
+
+function draw(t){landscape(144+t)}
+const $=s=>document.querySelector(s),bar=$('input'),btn=$('#play')
+$('#view').append(canvas)
+let running=true,previous=performance.now(),time=0
+function toggle(v){running=v;btn.textContent=v?'暂停':'播放';previous=performance.now()}
+btn.onclick=()=>toggle(!running)
+$('#reset').onclick=()=>{time=0;toggle(true)}
+bar.oninput=()=>{toggle(false);time=+bar.value;draw(time)}
+function frame(now){
+ if(running){time=(time+Math.max(0,now-previous)*.001*$('select').value)%bar.max;bar.value=time;draw(time)}
+ previous=now;requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+})()
+</script></html>
