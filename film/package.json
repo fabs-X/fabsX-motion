@@ -1,0 +1,12 @@
+{
+  "name": "fabsx-x002-film",
+  "private": true,
+  "version": "5.0.0",
+  "scripts": {
+    "render": "node build.mjs",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.80"
+  }
+}
