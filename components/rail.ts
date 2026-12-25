@@ -2,7 +2,7 @@ import * as T from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {gsap} from 'gsap'
-import {ramp} from '../engine/clock.mjs'
+import {ramp,motion} from '../engine/clock.mjs'
 
 export function instrument(){
   const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true})
@@ -17,29 +17,71 @@ export function instrument(){
   const key=new T.DirectionalLight(0xffe6bd,3)
   key.position.set(-4,6,3);scene.add(key)
   function box(w:number,h:number,d:number,x:number,y:number,z:number,m:T.Material){
-    const mesh=new T.Mesh(new RoundedBoxGeometry(w,h,d,3,.025),m)
+    const mesh=new T.Mesh(new RoundedBoxGeometry(w,h,d,2,.038),m)
     mesh.position.set(x,y,z);scene.add(mesh);return mesh
   }
-  function rail(y:number,m:T.Material){
-    box(9.1,.55,.23,0,y,0,ink)
-    for(const dy of [-.22,.22])box(9,.032,.05,0,y+dy,.12,m)
-    for(let i=0;i<=80;i++)box(.011,i%10?.052:.13,.025,i/10-4,y+.13,.13,m)
-    const fill=box(1,.042,.025,0,y-.08,.14,m)
-    const knob=box(.29,.68,.32,-4,y,.26,m)
-    const inset=box(.04,.48,.02,-4,y,.423,ink)
-    return (p:number)=>{
-      knob.position.x=inset.position.x=-4+8*p
+  const rim=new T.DirectionalLight(0xffe1ab,2)
+  scene.add(rim)
+  const bronze=metal(0x876338,.36), slot=metal(0x100f0e,.57,.32)
+  const pinGeo=new T.CylinderGeometry(.051,.051,.035,24)
+  pinGeo.rotateX(Math.PI/2)
+  function rail(y:number,m:T.MeshStandardMaterial){
+    box(9.34,.78,.25,0,y,-.11,bronze)
+    box(9.29,.74,.22,0,y,.006,ink)
+    box(8.48,.24,.035,0,y-.09,.13,slot)
+    for(const dy of [-.32,.32])box(9.15,.026,.05,0,y+dy,.12,m)
+    for(const x of [-4.44,4.44]){
+      for(const dy of [-.174,.174]){
+        const pin=new T.Mesh(pinGeo,m)
+        pin.position.set(x,y+dy,.13);scene.add(pin)
+        box(.078,.014,.012,x,y+dy,.15,slot).rotation.z=x+dy
+      }
+    }
+    const marks=new T.InstancedMesh(new T.BoxGeometry(1,1,1),m,81)
+    const tick=new T.Object3D()
+    for(let i=0;i<=80;i++){
+      const h=i%10===0?.175:i%5===0?.115:.065
+      tick.scale.set(i%10?.009:.018,h,.016)
+      tick.position.set(i/10-4,y+.245-h/2,.127)
+      tick.updateMatrix();marks.setMatrixAt(i,tick.matrix)
+    }
+    scene.add(marks)
+    const lit=m.clone()
+    lit.emissive.set(m.color)
+    const fill=box(1,.059,.024,0,y-.09,.155,lit)
+    const parts=[
+      box(.43,.83,.23,0,y,.28,m),
+      box(.34,.69,.055,0,y,.407,ink),
+      box(.24,.58,.06,0,y,.445,m),
+      box(.036,.42,.018,0,y,.478,slot),
+      box(.016,.34,.016,0,y,.489,lit)
+    ]
+    return (p:number,bounce=0,hit=0)=>{
+      for(const obj of parts)obj.position.x=-4+8*p-.088*Math.abs(bounce)
+      parts[2].position.z=.445-.025*bounce
       fill.scale.x=Math.max(.001,8*p);fill.position.x=-4+4*p
+      lit.emissiveIntensity=.34+hit*2
     }
   }
-  const top=rail(.65,gold),bottom=rail(-.65,ivory)
-  const ease=gsap.parseEase('power2.inOut')
+  const top=rail(.75,gold)
+  const offset=scene.children.length
+  const bottom=rail(-.75,ivory)
+  const carriage=new T.Group()
+  carriage.add(...scene.children.slice(offset));scene.add(carriage)
+  const ease=gsap.parseEase('sine.inOut')
   return (t:number)=>{
-    const p=ease(ramp(t,4.3,7.54)),wide=ease(ramp(t,8.64,11.83))
-    top(p);bottom(0)
-    camera.position.set(-1.5*(1-wide),2.6-wide*2,10.7+wide*1.7)
-    camera.lookAt(0,.63*(1-wide),0)
+    const {p,recoil,hit}=motion(t)
+    const wide=ease(ramp(t,8.64,11.83))
+    const pull=ease(ramp(t,0,4.3))
+    const focus=(1-pull)*-3.95+Math.sin(Math.PI*p)*.24
+    top(p,recoil,hit);bottom(0)
+    carriage.visible=wide>0
+    carriage.position.y=-3.6*(1-wide)**3
+    rim.position.set(-5+10*p,1,3)
+    rim.intensity=2+hit*4
+    camera.position.set(focus+(1-wide)*(-1.4+2.2*p),1.7+.65*pull-1.85*wide,5.4+5.8*pull+1.7*wide-.16*recoil)
+    camera.lookAt(focus,.75*(1-wide),0)
     renderer.render(scene,camera)
-    return {image:renderer.domElement,p,wide}
+    return {image:renderer.domElement,p,wide,hit}
   }
 }

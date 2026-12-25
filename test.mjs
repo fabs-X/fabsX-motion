@@ -8,3 +8,10 @@ test('15 seconds of bounded audio',()=>{
  assert.equal(a.length,720000)
  assert.ok(a.every(x=>Math.abs(x)<=1)&&a.some(x=>x>.1))
 })
+import {motion} from './engine/clock.mjs'
+test('stop and settle',()=>{
+ assert.equal(motion(4.3).p,0)
+ assert.equal(motion(7.54).p,1)
+ for(let i=1;i<900;i++)assert.ok(motion(i/60).p>=motion((i-1)/60).p)
+ assert.ok(Math.abs(motion(8.64).recoil)<.001)
+})
