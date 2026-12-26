@@ -2,7 +2,16 @@
 
 用动画讲人物和人的选择。这里收录每一集的故事，也留下故事如何变成镜头的过程。
 
-[![《尚未抵达》镜头：夕阳下，列车驶过高架桥](gallery/train/preview.gif)](episodes/X002/)
+[作品目录](episodes/) · [镜头画廊](gallery/) · **[创作手记](journal/)** · [工程说明](docs/)
+
+> 《尚未抵达》：事情做了两成，心里已经庆祝过了。兴奋过后，怎样把现实的刻度从 20% 推到 21%？ [读创作手记：多走一格 →](journal/)
+
+## 动画精选
+
+| [![窗外的列车](gallery/train/preview.gif)](episodes/X002/) | [![莫比乌斯胶片](gallery/ribbon/preview.gif)](episodes/X002/) |
+| :--- | :--- |
+| **窗外的列车** · 远山还在原地，电线杆已经过去了。 | **莫比乌斯胶片** · 把胶片拧半圈，首尾接起来。 |
+
 
 ### X.002　尚未抵达
 
@@ -39,3 +48,18 @@
 [创作手记](journal/) · [镜头素材](gallery/) · [工程说明](docs/) · [动画组件](components/) · [动画引擎](engine/) · [音频](Audio/)
 
 </details>
+
+## 仓库结构
+
+| 位置 | 内容 |
+| :--- | :--- |
+| [episodes/](episodes/) | 分集目录：X.000 序章、X.001 人物时间线、X.002 作品与版本入口。 |
+| [gallery/](gallery/) | 六个独立镜头的 GIF 预览与单页 HTML；下载后可离线播放。 |
+| [journal/](journal/) | 《尚未抵达》的创作手记与思考。 |
+| [docs/](docs/) | 预览与渲染说明，以及各版本的入口。 |
+| [film/](film/) | X.002 V5 全片工程与渲染资料；v6/ 是最新全片工程。 |
+| [projects/X002-not-yet-arrived/](projects/X002-not-yet-arrived/) | X.002 V4.2 的 15 秒双轨开场场景。 |
+| [components/](components/) | Orbit 与轨道组件源码。 |
+| [engine/](engine/) | clock.mjs 动画时钟文件。 |
+| [Audio/](Audio/) | 音频文件《待我如初》。 |
+| 根目录 | README.md 为首页；index.html、main.ts 为预览入口；render.mjs、test.mjs 为渲染与测试脚本；preview.jpg 为预览图；package.json、package-lock.json、tsconfig.json、.gitignore 为依赖和配置文件。 |
