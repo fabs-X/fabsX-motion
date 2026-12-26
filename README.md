@@ -10,7 +10,14 @@
 
 这集从那一刻讲起。窗边的电线杆一根根掠过，让人觉得列车走得很快。抬头看远山，它还在几乎相同的位置。把这两种速度放进同一个镜头，是想问一句：兴奋劲过去之后，手头那件事，到底推进了多少？
 
-[看《尚未抵达》的六个动态镜头 →](episodes/X002/)
+<table>
+<tr><td width="50%"><img src="gallery/rails/preview.gif" alt="双轨刻度动画" width="100%"><br><b>双轨刻度</b> · 事情做了两成，期待已经跑到八成。</td>
+<td width="50%"><img src="gallery/balance/preview.gif" alt="失衡的天平动画" width="100%"><br><b>失衡的天平</b> · 一句好评，在判断里占了多大分量？</td></tr>
+<tr><td><img src="gallery/clock/preview.gif" alt="时间的刻度动画" width="100%"><br><b>时间的刻度</b> · 从第一天数到第九十天。</td>
+<td><img src="gallery/dust/preview.gif" alt="消散的未来动画" width="100%"><br><b>消散的未来</b> · 兴奋退去，想象中的结果也渐渐散开。</td></tr>
+</table>
+
+[进入分集，查看全部六个镜头 →](episodes/X002/)
 
 ---
 
