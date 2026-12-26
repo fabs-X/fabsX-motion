@@ -13,4 +13,4 @@
 | [时间的刻度](clock/index.html) | calendar 里的天数增量 | [原镜头](../film/v6/time.mjs) |
 | [消散的未来](dust/index.html) | 把「未 来」换成其他两个字 | [原镜头](../film/v6/time.mjs) |
 
-[回到画廊](../README.md)
+[回到 X.002 画廊](../episodes/X002/)　·　[首页](../)
